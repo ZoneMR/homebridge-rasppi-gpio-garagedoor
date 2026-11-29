@@ -1,10 +1,10 @@
 {
   "name": "homebridge-gpio-garagedoor",
   "description": "Raspberry Pi GPIO based Garage Door plugin for Homebridge",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "repository": {
     "type": "git",
-    "url": "git://github.com/kraigm/homebridge-gpio-garagedoor.git"
+    "url": "git+https://github.com/ZoneMR/homebridge-rasppi-gpio-garagedoor.git"
   },
   "license": "ISC",
   "preferGlobal": true,
@@ -28,6 +28,6 @@
     "typescript": "^1.8"
   },
   "scripts": {
-    "prepublish": "node node_modules/typescript/bin/tsc --module commonjs index.ts -t ES6"
+    "build": "node node_modules/typescript/bin/tsc --module commonjs index.ts -t ES6"
   }
 }
