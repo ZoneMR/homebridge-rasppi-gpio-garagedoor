@@ -7,6 +7,10 @@ import {getCurrentDoorState, getTargetDoorState} from "./DoorStateExtension";
 
 var Characteristic;
 
+// Ignore contact bounce and noise on the (often long) sensor wiring: an edge
+// is only reported once the line has been quiet for this long.
+const SENSOR_DEBOUNCE_MS = 50;
+
 export class DoorSensorPort extends GPIOPort {
 	private service: any;
 	private log: any;
@@ -18,7 +22,7 @@ export class DoorSensorPort extends GPIOPort {
 	}
 
 	constructor(pin, service, log, isNCSensor) {
-		super(pin, 'in', 'both');
+		super(pin, 'in', 'both', {debounceTimeout: SENSOR_DEBOUNCE_MS});
 		this.service = service;
 		this.log = log;
 		this.closedSensorValue = isNCSensor ? 0 : 1;
