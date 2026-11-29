@@ -10,9 +10,10 @@ import Gpio = onoff.Gpio;
 var gpioReadAsync = Promise.promisify(Gpio.prototype.read);
 var gpioWriteAsync = Promise.promisify(Gpio.prototype.write);
 
+// Logical relay states. The physical level is set by the port's activeLow option.
 export enum GPIOState {
-	On = 0,
-	Off = 1,
+	Off = 0,
+	On = 1,
 }
 
 export type GPIODirection =
@@ -27,29 +28,30 @@ export type GPIOEdge =
 	'falling' |
 	'both';
 
+export interface GPIOOptions {
+	activeLow?: boolean;
+	debounceTimeout?: number;
+}
+
 export class GPIOPort extends Gpio {
 
-	constructor(gpio: number, direction: GPIODirection, edge?: GPIOEdge) {
-		super(gpio, direction, edge);
-		var self = this;
-		process.on('SIGINT', function () {
-			self.unexport();
-		});
+	// Pins are deliberately never unexported. On the Pi, releasing a pin turns it
+	// back into an input, which lets a relay board float or switch on.
+	constructor(gpio: number, direction: GPIODirection, edge?: GPIOEdge, options?: GPIOOptions) {
+		super(gpio, direction, edge, options);
 	};
 
-	getState(retryCount?: number): GPIOState {
-		retryCount = retryCount != null ? retryCount : 3;
-		let val: number = 0;
-		for (var i = 0; i < retryCount; i++) {
-			val = this.readSync();
-			if (val == 1) {
-				break;
-			}
+	// Majority vote over several reads, to ride out a noisy line.
+	getState(samples?: number): number {
+		samples = samples || 5;
+		var highCount = 0;
+		for (var i = 0; i < samples; i++) {
+			highCount += this.readSync();
 		}
-		return val;
+		return highCount * 2 > samples ? 1 : 0;
 	};
 
-	readAsync(): Promise<GPIOState> {
+	readAsync(): Promise<number> {
 		return gpioReadAsync.call(this);
 	}
 
@@ -57,4 +59,3 @@ export class GPIOPort extends Gpio {
 		return gpioWriteAsync.call(this, state);
 	}
 }
-

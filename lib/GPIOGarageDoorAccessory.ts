@@ -33,9 +33,9 @@ export class GPIOGarageDoorAccessory {
 		changeBase(GPIOGarageDoorAccessory, Accessory);
 	}
 
-	constructor(log, config) {
+	constructor(log, config, api?) {
 		var name = config["name"];
-		var id = uuid.generate('gpio-garagedoor.' + (config['id'] || this.name));
+		var id = uuid.generate('gpio-garagedoor.' + (config['id'] || name));
 		Accessory.call(this, name, id);
 		this.uuid_base = id;
 		this.name = name;
@@ -55,8 +55,12 @@ export class GPIOGarageDoorAccessory {
 		log("Door Switch Pin: " + doorSwitchPin);
 		var doorOpensInSeconds = config["doorOpensInSeconds"];
 		log("Door Opens (in seconds): " + doorOpensInSeconds);
+		// Most relay boards switch on when the input is LOW, so that is the default.
+		// Accept "false" as well as false, as other options in config.json are often strings.
+		var relayActiveLow = !(config["relayActiveLow"] === false || config["relayActiveLow"] === "false");
+		log("Relay Active Low: " + relayActiveLow);
 		if (doorSwitchPin) {
-			this.doorSwitch = new SwitchPort(doorSwitchPin, garageDoorOpener, log, this.doorSensor, doorOpensInSeconds);
+			this.doorSwitch = new SwitchPort(doorSwitchPin, garageDoorOpener, log, this.doorSensor, doorOpensInSeconds, relayActiveLow, api);
 		}
 
 		garageDoorOpener.getCharacteristic(Characteristic.CurrentDoorState)
